@@ -3,13 +3,14 @@ import { PostCard } from "@/components/blog/PostCard";
 import { Hero } from "@/components/home/Hero";
 import { Container } from "@/components/ui/Container";
 import { SITE } from "@/lib/constants";
-import { getAllPosts, getFeaturedPosts, getUniqueDestinations } from "@/lib/posts";
+import { getAllPosts } from "@/lib/posts";
 
 export default function HomePage() {
-  const featured = getFeaturedPosts(1)[0];
-  const recentPosts = getFeaturedPosts(4).slice(featured ? 1 : 0, 4);
-  const destinations = getUniqueDestinations().slice(0, 6);
-  const totalPosts = getAllPosts().length;
+  const allPosts = getAllPosts();
+  const featured = allPosts[0];
+  const recentPosts = allPosts.slice(featured ? 1 : 0, 4);
+  const destinations = [...new Set(allPosts.map(post => post.destination))].sort().slice(0, 6);
+  const totalPosts = allPosts.length;
 
   return (
     <>
