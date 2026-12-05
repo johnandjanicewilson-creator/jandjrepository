@@ -88,10 +88,25 @@ function loadAllPostsMap(includeDrafts: boolean): Map<string, Post> {
   return bySlug;
 }
 
+const originalPostsCache = new Map<boolean, Post[]>();
+
 export function getAllPosts(includeDrafts = false): Post[] {
-  return Array.from(loadAllPostsMap(includeDrafts).values()).sort(
+  const useCache = process.env.NODE_ENV === "production";
+
+  if (useCache) {
+    const cached = originalPostsCache.get(includeDrafts);
+    if (cached) return structuredClone(cached);
+  }
+
+  const posts = Array.from(loadAllPostsMap(includeDrafts).values()).sort(
     (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
   );
+
+  if (useCache) {
+    originalPostsCache.set(includeDrafts, structuredClone(posts));
+  }
+
+  return posts;
 }
 
 export function getPostBySlug(slug: string): Post | undefined {
