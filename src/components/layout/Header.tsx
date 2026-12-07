@@ -27,7 +27,7 @@ export function Header({ isWriter = false }: { isWriter?: boolean }) {
             return (
               <Link
                 key={link.href}
-                href={link.href}
+                href={link.href} prefetch={false}
                 className={cn(
                   "rounded-full px-4 py-2 text-sm font-medium transition-colors",
                   isActive
@@ -41,7 +41,7 @@ export function Header({ isWriter = false }: { isWriter?: boolean }) {
           })}
           {isWriter && (
             <Link
-              href="/dashboard"
+              href="/dashboard" prefetch={false}
               className="rounded-full px-4 py-2 text-sm font-medium text-foreground hover:bg-cream hover:text-sage"
             >
               Writing Dashboard
@@ -99,7 +99,7 @@ export function Header({ isWriter = false }: { isWriter?: boolean }) {
             {NAV_LINKS.map((link) => (
               <Link
                 key={link.href}
-                href={link.href}
+                href={link.href} prefetch={false}
                 className="rounded-lg px-3 py-2.5 text-base font-medium hover:bg-cream"
                 onClick={() => setMobileOpen(false)}
               >
@@ -108,7 +108,7 @@ export function Header({ isWriter = false }: { isWriter?: boolean }) {
             ))}
             {isWriter && (
               <Link
-                href="/dashboard"
+                href="/dashboard" prefetch={false}
                 className="rounded-lg px-3 py-2.5 text-base font-medium hover:bg-cream"
                 onClick={() => setMobileOpen(false)}
               >
