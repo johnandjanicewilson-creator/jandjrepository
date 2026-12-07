@@ -1,7 +1,8 @@
 import "server-only";
+import { cache } from "react";
 import { getDatabase } from "@/lib/db/neon";
 
-export async function getPublishedStory(slug: string) {
+export const getPublishedStory = cache(async (slug: string) => {
   const sql = getDatabase();
 
   const rows = await sql`
@@ -13,7 +14,7 @@ export async function getPublishedStory(slug: string) {
   `;
 
   return rows[0] ?? null;
-}
+});
 
 /** Only approved new stories. Existing file-backed stories retain their original listing. */
 export async function getNewPublishedStories() {
