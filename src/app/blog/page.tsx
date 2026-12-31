@@ -1,10 +1,11 @@
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { PostCard } from "@/components/blog/PostCard";
 import { BlogFilters } from "@/components/blog/BlogFilters";
 import { BlogNav } from "@/components/blog/BlogNav";
 import { Container } from "@/components/ui/Container";
 import { getBlogPageData, filterPostsFromList } from "@/lib/posts";
-import { getNewPublishedStories } from "@/lib/publishing/getPublishedStory";
+import { getCachedNewPublishedStories } from "@/lib/publishing/getCachedPublishedStories";
 import type { Post } from "@/lib/types";
 import readingTime from "reading-time";
 import approvedFilters from "../../../blog-visible-filters.json";
@@ -24,12 +25,13 @@ export const metadata = {
   alternates: { canonical: "/blog" },
 };
 
-export const dynamic = "force-dynamic";
+export const dynamicParams = true;
 
 export default async function BlogPage({ searchParams }: BlogPageProps) {
+  await connection();
   const params = await searchParams;
   const original = getBlogPageData({});
-  const published = await getNewPublishedStories();
+  const published = await getCachedNewPublishedStories();
   const newPosts: Post[] = published.map((row) => {
     const meta = (row.original_metadata ?? {}) as Record<string, unknown>;
     const date = typeof meta.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(meta.date)

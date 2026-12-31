@@ -1,4 +1,5 @@
-import { getPublishedStory } from "@/lib/publishing/getPublishedStory";
+import { connection } from "next/server";
+import { getCachedPublishedStory } from "@/lib/publishing/getCachedPublishedStories";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -20,7 +21,7 @@ import type { Metadata } from "next";
 import type { Post } from "@/lib/types";
 import readingTime from "reading-time";
 
-export const dynamic = "force-dynamic";
+export const dynamicParams = true;
 
 interface PostPageProps {
   params: Promise<{ slug: string }>;
@@ -33,9 +34,10 @@ export async function generateStaticParams() {
 export async function generateMetadata({
   params,
 }: PostPageProps): Promise<Metadata> {
+  await connection();
   const { slug } = await params;
   const original = getPostBySlug(slug);
-  const published = await getPublishedStory(slug);
+  const published = await getCachedPublishedStory(slug);
   if (!original && !published) return { title: "Post not found" };
   const meta = (published?.original_metadata ?? {}) as Record<string, unknown>;
   const title = published ? String(published.title) : original!.title;
@@ -57,9 +59,10 @@ export async function generateMetadata({
 }
 
 export default async function PostPage({ params }: PostPageProps) {
+  await connection();
   const { slug } = await params;
   const original = getPostBySlug(slug);
-  const published = await getPublishedStory(slug);
+  const published = await getCachedPublishedStory(slug);
   if (!original && !published) notFound();
   const newMeta = (published?.original_metadata ?? {}) as Record<string, unknown>;
   const newDate = typeof newMeta.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(newMeta.date)

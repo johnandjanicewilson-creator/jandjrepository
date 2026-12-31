@@ -1,12 +1,12 @@
 import "server-only";
 import readingTime from "reading-time";
 import { getAllPosts } from "@/lib/posts";
-import { getAllPublishedStories } from "@/lib/publishing/getPublishedStory";
+import { getCachedPublishedStories } from "@/lib/publishing/getCachedPublishedStories";
 import type { Post } from "@/lib/types";
 
 export async function getJourneyStories(): Promise<Post[]> {
   const posts = new Map(getAllPosts().map((post) => [post.slug, post]));
-  const published = await getAllPublishedStories();
+  const published = await getCachedPublishedStories();
 
   for (const row of published) {
     const slug = String(row.slug);

@@ -2,6 +2,7 @@ import { auth } from "@/auth";
 import { getDatabase } from "@/lib/db/neon";
 import { getPostBySlug } from "@/lib/posts";
 import { NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 
 export async function POST(request: Request) {
   const session = await auth();
@@ -122,6 +123,8 @@ export async function POST(request: Request) {
 
       return NextResponse.json({ error }, { status: 409 });
     }
+
+    revalidateTag("travel-published", { expire: 0 });
 
     return NextResponse.json({
       published: true,

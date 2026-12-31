@@ -1,9 +1,10 @@
+import { connection } from "next/server";
 import Image from "next/image";
 import Link from "next/link";
 import { Container } from "@/components/ui/Container";
 import { getPublicJourneys } from "@/lib/journeys";
 
-export const dynamic = "force-dynamic";
+export const dynamicParams = true;
 
 export const metadata = {
   title: "Journeys",
@@ -12,6 +13,7 @@ export const metadata = {
 };
 
 export default async function JourneysPage() {
+  await connection();
   const journeys = await getPublicJourneys();
 
   return (

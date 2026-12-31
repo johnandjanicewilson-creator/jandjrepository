@@ -1,25 +1,23 @@
+import { connection } from "next/server";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { Container } from "@/components/ui/Container";
-import { getPublicJourneys, getPublicJourneyPosts } from "@/lib/journeys";
+import { getPublicJourneyPosts } from "@/lib/journeys";
 import { getPostDisplayDate, formatDate } from "@/lib/utils";
 
-export const dynamic = "force-dynamic";
+export const dynamicParams = true;
 
 interface JourneyPageProps {
   params: Promise<{ slug: string }>;
 }
 
-export async function generateStaticParams() {
-  const journeys = await getPublicJourneys();
-  return journeys.map((journey) => ({ slug: journey.slug }));
-}
 
 export async function generateMetadata({
   params,
 }: JourneyPageProps): Promise<Metadata> {
+  await connection();
   const { slug } = await params;
   const journey = await getPublicJourneyPosts(slug);
   if (!journey) return { title: "Journey not found" };
@@ -30,6 +28,7 @@ export async function generateMetadata({
 }
 
 export default async function JourneyPage({ params }: JourneyPageProps) {
+  await connection();
   const { slug } = await params;
   const journey = await getPublicJourneyPosts(slug);
   if (!journey) notFound();
